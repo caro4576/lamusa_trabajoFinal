@@ -1,4 +1,4 @@
-const mongoose = require("mongoose");
+import mongoose from "mongoose";
 
 const obraSchema = new mongoose.Schema({
   titulo: {
@@ -21,5 +21,4 @@ const obraSchema = new mongoose.Schema({
 });
 
 const Obra = mongoose.model("Obra", obraSchema);
-
-module.exports = Obra;
+export default Obra;

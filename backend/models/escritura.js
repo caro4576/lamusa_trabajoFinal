@@ -1,4 +1,4 @@
-const mongoose = require("mongoose");
+import mongoose from "mongoose";
 
 const escrituraSchema = new mongoose.Schema({
   titulo: {
@@ -17,4 +17,4 @@ const escrituraSchema = new mongoose.Schema({
 
 const Escritura = mongoose.model("Escritura", escrituraSchema);
 
-module.exports = Escritura;
+export default Escritura;

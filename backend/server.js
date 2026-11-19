@@ -1,13 +1,13 @@
-require("dotenv").config();
 
-const mongoose = require("mongoose");
-const Obra = require("./models/obra");
-const Escritura = require("./models/escritura");
-const express = require("express");
-const Libro = require("./models/libro");
-const path = require("path");
-const crypto = require("crypto");
-const Perfil = require("./models/perfil");
+import "dotenv/config";
+import mongoose from "mongoose";
+import express from "express";
+import crypto from "node:crypto";
+
+import Obra from "./models/obra.js";
+import Escritura from "./models/escritura.js";
+import Libro from "./models/libro.js";
+import Perfil from "./models/perfil.js";
 
 const app = express();
 
@@ -86,56 +86,13 @@ function adminAutenticado(req) {
 
 function requireAdmin(req, res, next) {
   if (!adminAutenticado(req)) {
-    if (req.path.startsWith("/admin")) {
-      return res.redirect("/admin/login.html");
-    }
-
     return res.status(401).json({ error: "No autorizado" });
   }
 
   next();
 }
 
-app.use((req, res, next) => {
-  const origenesPermitidos = [
-    "http://localhost:3000",
-    "http://localhost:5500",
-    "http://127.0.0.1:5500",
-    "http://localhost:5501",
-    "http://127.0.0.1:5501",
-    "https://lamusaincarnata.com",
-    "https://www.lamusaincarnata.com",
-    "https://la-musa-blog.vercel.app",
-  ];
-
-  const origen = req.headers.origin;
-
-  if (origenesPermitidos.includes(origen)) {
-    res.header("Access-Control-Allow-Origin", origen);
-  }
-
-  res.header("Access-Control-Allow-Methods", "GET,POST,PUT,DELETE,OPTIONS");
-
-  res.header("Access-Control-Allow-Headers", "Content-Type");
-
-  if (req.method === "OPTIONS") {
-    return res.sendStatus(204);
-  }
-
-  next();
-});
-
-const adminPath = path.join(__dirname, "admin");
-
 app.use(express.json({ limit: "8mb" }));
-
-app.get("/admin/login.html", (req, res) => {
-  res.sendFile(path.join(adminPath, "login.html"));
-});
-
-app.get("/admin/login.js", (req, res) => {
-  res.sendFile(path.join(adminPath, "login.js"));
-});
 
 app.post("/api/login", (req, res) => {
   if (!ADMIN_USER || !ADMIN_PASSWORD || !ADMIN_AUTH_SECRET) {
@@ -175,19 +132,8 @@ app.post("/api/logout", (req, res) => {
 
   res.json({ ok: true });
 });
-
-app.get("/admin", requireAdmin, (req, res) => {
-  res.sendFile(path.join(adminPath, "index.html"));
-});
-
-app.get("/admin/", requireAdmin, (req, res) => {
-  res.sendFile(path.join(adminPath, "index.html"));
-});
-
-app.use("/admin", requireAdmin, express.static(adminPath, { index: false }));
-
 const PORT = process.env.PORT || 3000;
-mongoose;
+
 mongoose
   .connect(process.env.MONGO_URI || "mongodb://127.0.0.1:27017/la_musa")
   .then(() => {
