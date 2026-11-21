@@ -3,16 +3,20 @@ import "dotenv/config";
 import mongoose from "mongoose";
 import express from "express";
 import crypto from "node:crypto";
+import bcrypt from "bcryptjs";
+import jwt from "jsonwebtoken";
 
 import Obra from "./models/obra.js";
 import Escritura from "./models/escritura.js";
 import Libro from "./models/libro.js";
 import Perfil from "./models/perfil.js";
 
+import librosRoutes from "./routes/libros.routes.js";
+
 const app = express();
 
 const ADMIN_USER = process.env.ADMIN_USER;
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
+const ADMIN_PASSWORD_HASH = process.env.ADMIN_PASSWORD_HASH;
 const ADMIN_AUTH_SECRET = process.env.ADMIN_AUTH_SECRET;
 const ADMIN_SESSION_MS = 8 * 60 * 60 * 1000;
 
@@ -21,20 +25,10 @@ function base64url(value) {
 }
 
 function crearTokenAdmin(usuario) {
-  const payload = {
-    sub: usuario,
-    exp: Date.now() + ADMIN_SESSION_MS,
-  };
-
-  const datos = base64url(JSON.stringify(payload));
-  const firma = crypto
-    .createHmac("sha256", ADMIN_AUTH_SECRET)
-    .update(datos)
-    .digest("base64url");
-
-  return `${datos}.${firma}`;
+  return jwt.sign({ sub: usuario }, ADMIN_AUTH_SECRET, {
+    expiresIn: Math.floor(ADMIN_SESSION_MS / 1000),
+  });
 }
-
 function obtenerCookie(req, nombre) {
   const cookies = req.headers.cookie || "";
 
@@ -52,34 +46,13 @@ function obtenerCookie(req, nombre) {
 function tokenAdminValido(token) {
   if (!token || !ADMIN_AUTH_SECRET) return false;
 
-  const partes = token.split(".");
-  if (partes.length !== 2) return false;
-
-  const [datos, firma] = partes;
-  const firmaEsperada = crypto
-    .createHmac("sha256", ADMIN_AUTH_SECRET)
-    .update(datos)
-    .digest("base64url");
-
-  if (firma.length !== firmaEsperada.length) return false;
-
-  const coincide = crypto.timingSafeEqual(
-    Buffer.from(firma),
-    Buffer.from(firmaEsperada),
-  );
-
-  if (!coincide) return false;
-
   try {
-    const payload = JSON.parse(
-      Buffer.from(datos, "base64url").toString("utf8"),
-    );
-    return payload.exp > Date.now() && payload.sub === ADMIN_USER;
+    const payload = jwt.verify(token, ADMIN_AUTH_SECRET);
+    return payload.sub === ADMIN_USER;
   } catch {
     return false;
   }
 }
-
 function adminAutenticado(req) {
   return tokenAdminValido(obtenerCookie(req, "__Host-LaMusaAdmin"));
 }
@@ -93,21 +66,24 @@ function requireAdmin(req, res, next) {
 }
 
 app.use(express.json({ limit: "8mb" }));
+app.use("/api/libros", librosRoutes);
 
-app.post("/api/login", (req, res) => {
-  if (!ADMIN_USER || !ADMIN_PASSWORD || !ADMIN_AUTH_SECRET) {
-    return res.status(500).json({
-      error: "El acceso del administrador no está configurado en el servidor.",
-    });
-  }
+app.post("/api/login", async (req, res) => {
+if (!ADMIN_USER || !ADMIN_PASSWORD_HASH || !ADMIN_AUTH_SECRET) {
+  return res.status(500).json({
+    error: "El acceso del administrador no está configurado en el servidor.",
+  });
+}
 
   const { usuario, password } = req.body;
 
   const usuarioCorrecto = typeof usuario === "string" && usuario === ADMIN_USER;
 
-  const passwordCorrecta =
-    typeof password === "string" && password === ADMIN_PASSWORD;
-
+ const passwordCorrecta =
+   typeof password === "string" &&
+   typeof ADMIN_PASSWORD_HASH === "string" &&
+    (await bcrypt.compare(password, ADMIN_PASSWORD_HASH));
+  
   if (!usuarioCorrecto || !passwordCorrecta) {
     return res.status(401).json({
       error: "Usuario o contraseña incorrectos.",
@@ -124,7 +100,7 @@ app.post("/api/login", (req, res) => {
   res.json({ ok: true });
 });
 
-app.post("/api/logout", (req, res) => {
+app.post("/api/logout",(req, res) => {
   res.setHeader(
     "Set-Cookie",
     "__Host-LaMusaAdmin=; Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Strict",
@@ -442,40 +418,6 @@ app.delete("/api/escrituras/:id", requireAdmin, async (req, res) => {
   } catch (error) {
     res.status(500).json({
       error: "Error al eliminar la escritura",
-    });
-  }
-});
-// ===============================
-// CRUD DE LIBROS
-// ===============================
-
-// GET todos los libros
-app.get("/api/libros", async (req, res) => {
-  try {
-    const libros = await Libro.find();
-    res.json(libros);
-  } catch (error) {
-    res.status(500).json({
-      error: "Error al obtener los libros",
-    });
-  }
-});
-
-// GET un libro por ID
-app.get("/api/libros/:id", async (req, res) => {
-  try {
-    const libro = await Libro.findById(req.params.id);
-
-    if (!libro) {
-      return res.status(404).json({
-        error: "Libro no encontrado",
-      });
-    }
-
-    res.json(libro);
-  } catch (error) {
-    res.status(500).json({
-      error: "Error al obtener el libro",
     });
   }
 });
