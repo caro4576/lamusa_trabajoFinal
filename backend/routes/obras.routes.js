@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 import Obra from "../models/obra.js";
 import { requireAdmin } from "../middlewares/auth.middleware.js";
 
+
 const router = Router();
 // GET /api/obras
 // Obtiene todas las obras de MongoDB.

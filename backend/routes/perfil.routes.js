@@ -2,6 +2,7 @@ import { Router } from "express";
 import Perfil from "../models/perfil.js";
 import { requireAdmin } from "../middlewares/auth.middleware.js";
 
+
 const router = Router();
 
 // GET /api/perfil - Obtener el perfil

@@ -2,6 +2,7 @@ import { Router } from "express";
 import Escritura from "../models/escritura.js";
 import { requireAdmin } from "../middlewares/auth.middleware.js";
 
+
 const router = Router();
 
 // Obtiene todas las escrituras
