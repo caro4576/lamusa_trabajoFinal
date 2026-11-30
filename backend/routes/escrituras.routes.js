@@ -2,10 +2,20 @@ import { Router } from "express";
 import Escritura from "../models/escritura.js";
 import { requireAdmin } from "../middlewares/auth.middleware.js";
 
-
 const router = Router();
 
-// Obtiene todas las escrituras
+/**
+ * @swagger
+ * /api/escrituras:
+ *   get:
+ *     summary: Obtener todas las escrituras
+ *     tags: [Escrituras]
+ *     responses:
+ *       200:
+ *         description: Lista de escrituras obtenida correctamente
+ *       500:
+ *         description: Error al obtener las escrituras
+ */
 router.get("/", async (req, res) => {
   try {
     const escrituras = await Escritura.find();
@@ -17,7 +27,27 @@ router.get("/", async (req, res) => {
   }
 });
 
-// Obtiene una escritura por su ID
+/**
+ * @swagger
+ * /api/escrituras/{id}:
+ *   get:
+ *     summary: Obtener una escritura por ID
+ *     tags: [Escrituras]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: ID de la escritura en MongoDB
+ *     responses:
+ *       200:
+ *         description: Escritura obtenida correctamente
+ *       404:
+ *         description: Escritura no encontrada
+ *       500:
+ *         description: Error al obtener la escritura
+ */
 router.get("/:id", async (req, res) => {
   try {
     const escritura = await Escritura.findById(req.params.id);
@@ -36,7 +66,39 @@ router.get("/:id", async (req, res) => {
   }
 });
 
-// Crea una escritura (solo administrador)
+/**
+ * @swagger
+ * /api/escrituras:
+ *   post:
+ *     summary: Crear una escritura
+ *     tags: [Escrituras]
+ *     security:
+ *       - cookieAuth: []
+ *     description: Requiere autenticación de administrador.
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               titulo:
+ *                 type: string
+ *                 example: Escritura de prueba
+ *               categoria:
+ *                 type: string
+ *                 example: poema
+ *               contenido:
+ *                 type: string
+ *                 example: Contenido de prueba desde Swagger
+ *     responses:
+ *       201:
+ *         description: Escritura creada correctamente
+ *       400:
+ *         description: Error al crear la escritura
+ *       401:
+ *         description: No autorizado
+ */
 router.post("/", requireAdmin, async (req, res) => {
   try {
     const { titulo, categoria, contenido } = req.body;
@@ -57,7 +119,48 @@ router.post("/", requireAdmin, async (req, res) => {
   }
 });
 
-// Actualiza una escritura existente (solo administrador)
+/**
+ * @swagger
+ * /api/escrituras/{id}:
+ *   put:
+  *     summary: Actualizar una escritura
+ *     tags: [Escrituras]
+ *     security:
+ *       - cookieAuth: []
+ *     description: Requiere autenticación de administrador.
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: ID de la escritura en MongoDB
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               titulo:
+ *                 type: string
+ *                 example: Escritura actualizada
+ *               categoria:
+ *                 type: string
+ *                 example: poema
+ *               contenido:
+ *                 type: string
+ *                 example: Contenido actualizado desde Swagger
+ *     responses:
+ *       200:
+ *         description: Escritura actualizada correctamente
+ *       400:
+ *         description: Error al actualizar la escritura
+ *       401:
+ *         description: No autorizado
+ *       404:
+ *         description: Escritura no encontrada
+ */
 router.put("/:id", requireAdmin, async (req, res) => {
   try {
     const { titulo, categoria, contenido } = req.body;
@@ -82,7 +185,32 @@ router.put("/:id", requireAdmin, async (req, res) => {
   }
 });
 
-// Elimina una escritura (solo administrador)
+/**
+ * @swagger
+ * /api/escrituras/{id}:
+ *   delete:
+  *     summary: Eliminar una escritura
+ *     tags: [Escrituras]
+ *     security:
+ *       - cookieAuth: []
+ *     description: Requiere autenticación de administrador.
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: ID de la escritura en MongoDB
+ *     responses:
+ *       200:
+ *         description: Escritura eliminada correctamente
+ *       401:
+ *         description: No autorizado
+ *       404:
+ *         description: Escritura no encontrada
+ *       500:
+ *         description: Error al eliminar la escritura
+ */
 router.delete("/:id", requireAdmin, async (req, res) => {
   try {
     const escrituraEliminada = await Escritura.findByIdAndDelete(req.params.id);
@@ -103,18 +231,5 @@ router.delete("/:id", requireAdmin, async (req, res) => {
     });
   }
 });
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 export default router;

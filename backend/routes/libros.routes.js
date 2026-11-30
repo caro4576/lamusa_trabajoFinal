@@ -3,6 +3,18 @@ import Libro from "../models/libro.js";
 import { requireAdmin } from "../middlewares/auth.middleware.js";
 
 const router = Router();
+/**
+ * @swagger
+ * /api/libros:
+ *   get:
+ *     summary: Obtener todos los libros
+ *     tags: [Libros]
+ *     responses:
+ *       200:
+ *         description: Lista de libros obtenida correctamente
+ *       500:
+ *         description: Error interno del servidor
+ */
 
 router.get("/", async (req, res) => {
   try {
@@ -14,7 +26,27 @@ router.get("/", async (req, res) => {
     });
   }
 });
-// Obtiene un libro de MongoDB mediante el ID recibido en la URL
+/**
+ * @swagger
+ * /api/libros/{id}:
+ *   get:
+ *     summary: Obtener un libro por ID
+ *     tags: [Libros]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: ID del libro en MongoDB
+ *     responses:
+ *       200:
+ *         description: Libro obtenido correctamente
+ *       404:
+ *         description: Libro no encontrado
+ *       500:
+ *         description: Error al obtener el libro
+ */
 router.get("/:id", async (req, res) => {
   try {
     const libro = await Libro.findById(req.params.id);
@@ -33,7 +65,41 @@ router.get("/:id", async (req, res) => {
   }
 });
 
-// Crea un libro. Requiere autenticación de administrador.
+/**
+ * @swagger
+ * /api/libros:
+ *   post:
+ *     summary: Crear un libro
+ *     tags: [Libros]
+ *     security:
+ *       - cookieAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               titulo:
+ *                 type: string
+ *                 example: Libro de prueba
+ *               descripcion:
+ *                 type: string
+ *                 example: Prueba de creación desde Swagger
+ *               fecha:
+ *                 type: string
+ *                 example: "30/11/2026"
+ *               enlace:
+ *                 type: string
+ *                 example: https://example.com
+ *     responses:
+ *       201:
+ *         description: Libro creado correctamente
+ *       400:
+ *         description: Error al crear el libro
+ *       401:
+ *         description: No autorizado
+ */
 router.post("/", requireAdmin, async (req, res) => {
   try {
     const { titulo, descripcion, fecha, enlace } = req.body;
@@ -55,8 +121,50 @@ router.post("/", requireAdmin, async (req, res) => {
   }
 });
 
-// Actualiza un libro existente utilizando su ID.
-router.put("/:id", requireAdmin, async (req, res) => {
+/**
+ * @swagger
+ * /api/libros/{id}:
+ *   put:
+ *     summary: Actualizar un libro
+ *     tags: [Libros]
+ *     security:
+ *       - cookieAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: ID del libro en MongoDB
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               titulo:
+ *                 type: string
+ *                 example: Libro actualizado
+ *               descripcion:
+ *                 type: string
+ *                 example: Descripción modificada
+ *               fecha:
+ *                 type: string
+ *                 example: "30/11/2026"
+ *               enlace:
+ *                 type: string
+ *                 example: https://example.com
+ *     responses:
+ *       200:
+ *         description: Libro actualizado correctamente
+ *       400:
+ *         description: Error al actualizar el libro
+ *       401:
+ *         description: No autorizado
+ *       404:
+ *         description: Libro no encontrado
+ */router.put("/:id", requireAdmin, async (req, res) => {
   try {
     const { titulo, descripcion, fecha, enlace } = req.body;
 
@@ -80,7 +188,31 @@ router.put("/:id", requireAdmin, async (req, res) => {
   }
 });
 
-// Elimina un libro utilizando su ID.
+/**
+ * @swagger
+ * /api/libros/{id}:
+ *   delete:
+  *     summary: Eliminar un libro
+ *     tags: [Libros]
+ *     security:
+ *       - cookieAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: ID del libro en MongoDB
+ *     responses:
+ *       200:
+ *         description: Libro eliminado correctamente
+ *       401:
+ *         description: No autorizado
+ *       404:
+ *         description: Libro no encontrado
+ *       500:
+ *         description: Error al eliminar el libro
+ */
 router.delete("/:id", requireAdmin, async (req, res) => {
   try {
     const libroEliminado = await Libro.findByIdAndDelete(req.params.id);

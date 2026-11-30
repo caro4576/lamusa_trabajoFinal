@@ -1,10 +1,10 @@
 import { Router } from "express";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import rateLimit from "express-rate-limit"
+import rateLimit from "express-rate-limit";
 
 const router = Router();
- 
+
 // Limita los intentos fallidos de autenticación por IP
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -32,8 +32,41 @@ function crearTokenAdmin(usuario) {
   });
 }
 
-// Inicio de sesión del administrador
-// Inicio de sesión del administrador
+/**
+ * @swagger
+ * /api/login:
+ *   post:
+ *     summary: Iniciar sesión como administrador
+ *     tags: [Autenticación]
+ *     description: Valida las credenciales y almacena el JWT en una cookie HTTPOnly.
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - usuario
+ *               - password
+ *             properties:
+ *               usuario:
+ *                 type: string
+ *                 example: administrador
+ *               password:
+ *                 type: string
+ *                 format: password
+ *     responses:
+ *       200:
+ *         description: Inicio de sesión correcto
+ *       400:
+ *         description: Solicitud JSON incorrecta
+ *       401:
+ *         description: Usuario o contraseña incorrectos
+ *       429:
+ *         description: Demasiados intentos de inicio de sesión
+ *       500:
+ *         description: Error interno o autenticación no configurada
+ */
 router.post("/login", loginLimiter, async (req, res) => {
   if (!ADMIN_USER || !ADMIN_PASSWORD_HASH || !ADMIN_AUTH_SECRET) {
     return res.status(500).json({
@@ -67,7 +100,17 @@ router.post("/login", loginLimiter, async (req, res) => {
   res.json({ ok: true });
 });
 
-// Cierra la sesión eliminando la cookie de autenticación
+/**
+ * @swagger
+ * /api/logout:
+ *   post:
+ *     summary: Cerrar sesión del administrador
+ *     tags: [Autenticación]
+ *     description: Elimina la cookie de autenticación del navegador.
+ *     responses:
+ *       200:
+ *         description: Sesión cerrada correctamente
+ */
 router.post("/logout", (req, res) => {
   res.setHeader(
     "Set-Cookie",

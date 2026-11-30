@@ -3,12 +3,21 @@ import mongoose from "mongoose";
 import Obra from "../models/obra.js";
 import { requireAdmin } from "../middlewares/auth.middleware.js";
 
-
 const router = Router();
-// GET /api/obras
-// Obtiene todas las obras de MongoDB.
-// Devuelve sus datos sin cargar las imágenes completas en Base64.
-// El campo tieneImagen indica si la obra tiene una imagen guardada.
+
+/**
+ * @swagger
+ * /api/obras:
+ *   get:
+ *     summary: Obtener todas las obras
+ *     tags: [Obras]
+ *     description: Devuelve las obras sin cargar las imágenes completas en Base64.
+ *     responses:
+ *       200:
+ *         description: Lista de obras obtenida correctamente
+ *       500:
+ *         description: Error al obtener las obras
+ */
 router.get("/", async (req, res) => {
   try {
     const obras = await Obra.aggregate([
@@ -30,11 +39,26 @@ router.get("/", async (req, res) => {
   }
 });
 
-// GET /api/obras/:id
-// Busca una obra específica mediante el ID recibido en req.params.
-// Si la encuentra, devuelve sus datos sin incluir la imagen en Base64.
-// Si no existe, responde con un error 404.
-
+/**
+ * @swagger
+ * /api/obras/{id}:
+ *   get:
+ *     summary: Obtener una obra por ID
+ *     tags: [Obras]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Obra obtenida correctamente
+ *       400:
+ *         description: ID de obra inválido
+ *       404:
+ *         description: Obra no encontrada
+ */
 router.get("/:id", async (req, res) => {
   try {
     const obras = await Obra.aggregate([
@@ -64,7 +88,43 @@ router.get("/:id", async (req, res) => {
     res.status(400).json({ error: "ID de obra inválido" });
   }
 });
-// POST /api/obras
+
+/**
+ * @swagger
+ * /api/obras:
+ *   post:
+ *     summary: Crear una obra
+ *     tags: [Obras]
+ *     security:
+ *       - cookieAuth: []
+ *     description: Requiere autenticación de administrador.
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               titulo:
+ *                 type: string
+ *                 example: Obra de prueba
+ *               categoria:
+ *                 type: string
+ *                 example: Ilustración
+ *               descripcion:
+ *                 type: string
+ *                 example: Obra creada desde Swagger
+ *               imagen:
+ *                 type: string
+ *                 description: Imagen en formato Data URL Base64
+ *     responses:
+ *       201:
+ *         description: Obra creada correctamente
+ *       400:
+ *         description: Error al crear la obra
+ *       401:
+ *         description: No autorizado
+ */
 router.post("/", requireAdmin, async (req, res) => {
   try {
     const obra = await Obra.create(req.body);
@@ -74,7 +134,50 @@ router.post("/", requireAdmin, async (req, res) => {
   }
 });
 
-// PUT /api/obras/:id
+/**
+ * @swagger
+ * /api/obras/{id}:
+ *   put:
+  *     summary: Actualizar una obra
+ *     tags: [Obras]
+ *     security:
+ *       - cookieAuth: []
+ *     description: Requiere autenticación de administrador.
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               titulo:
+ *                 type: string
+ *                 example: Obra actualizada
+ *               categoria:
+ *                 type: string
+ *                 example: Ilustración
+ *               descripcion:
+ *                 type: string
+ *                 example: Descripción actualizada
+ *               imagen:
+ *                 type: string
+ *                 description: Imagen en formato Data URL Base64
+ *     responses:
+ *       200:
+ *         description: Obra actualizada correctamente
+ *       400:
+ *         description: Error al actualizar la obra
+ *       401:
+ *         description: No autorizado
+ *       404:
+ *         description: Obra no encontrada
+ */
 router.put("/:id", requireAdmin, async (req, res) => {
   try {
     const obra = await Obra.findByIdAndUpdate(req.params.id, req.body, {
@@ -92,7 +195,31 @@ router.put("/:id", requireAdmin, async (req, res) => {
   }
 });
 
-// DELETE /api/obras/:id
+/**
+ * @swagger
+ * /api/obras/{id}:
+ *   delete:
+ *     summary: Eliminar una obra
+ *     tags: [Obras]
+ *     security:
+ *       - cookieAuth: []
+ *     description: Requiere autenticación de administrador.
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Obra eliminada correctamente
+ *       400:
+ *         description: Error al eliminar la obra
+ *       401:
+ *         description: No autorizado
+ *       404:
+ *         description: Obra no encontrada
+ */
 router.delete("/:id", requireAdmin, async (req, res) => {
   try {
     const obra = await Obra.findByIdAndDelete(req.params.id);
@@ -106,6 +233,35 @@ router.delete("/:id", requireAdmin, async (req, res) => {
     res.status(400).json({ error: "Error al eliminar la obra" });
   }
 });
+
+/**
+ * @swagger
+ * /api/obras/{id}/imagen:
+ *   get:
+ *     summary: Obtener la imagen de una obra
+ *     tags: [Obras]
+ *     description: Convierte la imagen almacenada en Base64 a contenido binario.
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Imagen obtenida correctamente
+ *         content:
+ *           image/*:
+ *             schema:
+ *               type: string
+ *               format: binary
+ *       400:
+ *         description: Error al obtener la imagen
+ *       404:
+ *         description: Imagen no encontrada
+ *       422:
+ *         description: Formato de imagen inválido
+ */
 router.get("/:id/imagen", async (req, res) => {
   try {
     const obra = await Obra.findById(req.params.id).select("imagen");
