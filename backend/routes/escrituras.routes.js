@@ -10,15 +10,36 @@ const router = Router();
  *   get:
  *     summary: Obtener todas las escrituras
  *     tags: [Escrituras]
+ *     parameters:
+ *       - in: query
+ *         name: categoria
+ *         required: false
+ *         schema:
+ *           type: string
+ *         description: Filtrar escrituras por categoría
+ *         example: poema
  *     responses:
  *       200:
  *         description: Lista de escrituras obtenida correctamente
+ *       400:
+ *         description: Parámetro de categoría inválido
  *       500:
  *         description: Error al obtener las escrituras
  */
 router.get("/", async (req, res) => {
   try {
-    const escrituras = await Escritura.find();
+    const { categoria } = req.query;
+
+    if (categoria !== undefined && typeof categoria !== "string") {
+      return res.status(400).json({
+        error: "Categoría inválida",
+      });
+    }
+
+    const filtro = categoria ? { categoria } : {};
+
+    const escrituras = await Escritura.find(filtro);
+
     res.json(escrituras);
   } catch (error) {
     res.status(500).json({
@@ -26,7 +47,6 @@ router.get("/", async (req, res) => {
     });
   }
 });
-
 /**
  * @swagger
  * /api/escrituras/{id}:
