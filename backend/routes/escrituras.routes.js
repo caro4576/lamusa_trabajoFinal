@@ -47,6 +47,7 @@ router.get("/", async (req, res) => {
     });
   }
 });
+
 /**
  * @swagger
  * /api/escrituras/{id}:
@@ -94,7 +95,7 @@ router.get("/:id", async (req, res) => {
  *     tags: [Escrituras]
  *     security:
  *       - cookieAuth: []
- *     description: Requiere autenticación de administrador.
+ *     description: Requiere permisos de administrador.
  *     requestBody:
  *       required: true
  *       content:
@@ -118,6 +119,8 @@ router.get("/:id", async (req, res) => {
  *         description: Error al crear la escritura
  *       401:
  *         description: No autorizado
+ *       403:
+ *         description: Permisos insuficientes
  */
 router.post("/", requireAdmin, async (req, res) => {
   try {
@@ -143,11 +146,11 @@ router.post("/", requireAdmin, async (req, res) => {
  * @swagger
  * /api/escrituras/{id}:
  *   put:
-  *     summary: Actualizar una escritura
+ *     summary: Actualizar una escritura
  *     tags: [Escrituras]
  *     security:
  *       - cookieAuth: []
- *     description: Requiere autenticación de administrador.
+ *     description: Requiere permisos de administrador.
  *     parameters:
  *       - in: path
  *         name: id
@@ -178,6 +181,8 @@ router.post("/", requireAdmin, async (req, res) => {
  *         description: Error al actualizar la escritura
  *       401:
  *         description: No autorizado
+ *       403:
+ *         description: Permisos insuficientes
  *       404:
  *         description: Escritura no encontrada
  */
@@ -209,11 +214,11 @@ router.put("/:id", requireAdmin, async (req, res) => {
  * @swagger
  * /api/escrituras/{id}:
  *   delete:
-  *     summary: Eliminar una escritura
+ *     summary: Eliminar una escritura
  *     tags: [Escrituras]
  *     security:
  *       - cookieAuth: []
- *     description: Requiere autenticación de administrador.
+ *     description: Requiere permisos de administrador.
  *     parameters:
  *       - in: path
  *         name: id
@@ -226,6 +231,8 @@ router.put("/:id", requireAdmin, async (req, res) => {
  *         description: Escritura eliminada correctamente
  *       401:
  *         description: No autorizado
+ *       403:
+ *         description: Permisos insuficientes
  *       404:
  *         description: Escritura no encontrada
  *       500:

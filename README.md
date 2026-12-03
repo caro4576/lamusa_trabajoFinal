@@ -1,172 +1,307 @@
-# La Musa Incarnata
+# La Musa Backend - Proyecto Final UNTREF
 
-Sitio web dinámico para el artista e ilustrador **Joaquín Vignatte**.
+## Descripción
 
-La Musa Incarnata reúne su obra, escritura, proyectos y libro en un espacio digital propio. El proyecto incorpora un panel de administración para que el artista pueda gestionar contenido sin depender de modificar directamente los archivos del frontend.
+API REST desarrollada como trabajo final de la Diplomatura
+en Desarrollo Backend de la Universidad Nacional de Tres
+de Febrero (UNTREF), 2026.
 
-## Demo
+El proyecto permite administrar el contenido artístico y
+literario de La Musa Incarnata mediante una API con
+autenticación, gestión de usuarios y control de permisos.
 
-- Sitio público: https://lamusaincarnata.com/
-- API: https://api.lamusaincarnata.com/
-- Repositorio: https://github.com/caro4576/la-musa-blog
+El alcance del proyecto comprende únicamente el backend,
+sin interfaz gráfica de usuario.
 
-## Características
+## Funcionalidades
 
-- Sitio responsive para presentación del artista.
-- Secciones de obras, escritura, perfil y proyectos.
-- Carga dinámica de obras desde una API REST.
-- CRUD de obras desde panel de administración.
-- Carga y visualización de imágenes.
-- Detalle individual de cada obra mediante su ID de MongoDB.
-- Gestión dinámica del perfil.
-- Contenido del libro «El Arte de Construir un Reino».
-- Autenticación para las operaciones administrativas.
-- Persistencia de datos en MongoDB Atlas.
-- Despliegue del frontend y backend en Hostinger.
+- Gestión de libros, obras y escrituras.
+- Consulta y actualización del perfil artístico.
+- Gestión de usuarios.
+- Autenticación mediante JWT.
+- Autorización mediante roles.
+- Almacenamiento seguro de contraseñas con bcryptjs.
+- Filtrado de escrituras por categoría.
+- Manejo de errores.
+- Documentación interactiva con Swagger.
 
-## Stack
+## Tecnologías utilizadas
 
-### Frontend
-- HTML5
-- CSS3
-- JavaScript
-- Diseño responsive
-
-### Backend
+- JavaScript (ES Modules)
 - Node.js
-- Express.js
-- Mongoose
-
-### Base de datos
+- Express
 - MongoDB Atlas
-
-### Herramientas y despliegue
-- Git
-- GitHub
-- Hostinger
-- Thunder Client / herramientas de navegador para pruebas de API
+- Mongoose
+- bcryptjs
+- jsonwebtoken
+- dotenv
+- Helmet
+- express-rate-limit
+- Swagger / OpenAPI
 
 ## Arquitectura
 
-La estructura general del proyecto separa el sitio público, el backend y los recursos estáticos:
+El proyecto utiliza una estructura modular que permite
+separar las responsabilidades de la aplicación.
 
-```text
-la-musa-blog/
-├── assets/
-├── css/
-├── js/
-│   ├── main.js
-│   ├── obra.js
-│   ├── obras-home.js
-│   ├── obra-detalle.js
-│   ├── escritura.js
-│   ├── libro.js
-│   └── perfil.js
-├── backend/
-│   ├── admin/
-│   └── server.js
-├── index.html
-├── obra.html
-├── obra-detalle.html
-└── el-arte-de-construir-un-reino.html
+    backend/
+    ├── config/
+    ├── middlewares/
+    ├── models/
+    ├── routes/
+    ├── .env.example
+    ├── package.json
+    └── server.js
+
+- config: configuración de Swagger y administrador inicial.
+- middlewares: autenticación, autorización y manejo de errores.
+- models: esquemas y modelos de Mongoose.
+- routes: definición de los endpoints de la API.
+- server.js: configuración e inicio del servidor.
+
+## Instalación
+
+### 1. Clonar el repositorio
+
+```bash
+git clone -b backend-untref https://github.com/caro4576/lamusa_trabajoFinal.git
 ```
 
-## Flujo de una obra
+### 2. Ingresar al backend
 
-1. El administrador inicia sesión.
-2. Carga título, categoría, descripción e imagen.
-3. El frontend del Admin envía los datos a la API.
-4. Express recibe la petición y Mongoose trabaja con MongoDB.
-5. La obra queda almacenada en MongoDB Atlas.
-6. El sitio público consulta la API.
-7. La obra aparece automáticamente en la sección correspondiente.
-8. Al seleccionar una obra, se abre su página de detalle usando el `_id`.
-
-## API
-
-Endpoint público principal:
-
-```text
-GET https://api.lamusaincarnata.com/api/obras
+```bash
+cd lamusa_trabajoFinal/backend
 ```
 
-Detalle de una obra:
+### 3. Instalar las dependencias
 
-```text
-GET https://api.lamusaincarnata.com/api/obras/:id
+```bash
+npm ci
 ```
 
-Las operaciones de creación, edición y eliminación están protegidas por autenticación administrativa.
+## Variables de entorno
+
+Crear un archivo `.env` dentro de la carpeta `backend`,
+utilizando `.env.example` como referencia.
+
+```env
+MONGO_URI=
+ADMIN_USER=
+ADMIN_PASSWORD_HASH=
+ADMIN_AUTH_SECRET=
+```
+
+| Variable | Descripción |
+|---|---|
+| MONGO_URI | Cadena de conexión a MongoDB Atlas. |
+| ADMIN_USER | Nombre del administrador inicial. |
+| ADMIN_PASSWORD_HASH | Hash de la contraseña del administrador. |
+| ADMIN_AUTH_SECRET | Clave secreta utilizada para firmar los JWT. |
+
+Para utilizar MongoDB Atlas se requiere una base de datos,
+un usuario con permisos de acceso y una dirección IP
+autorizada.
+
+### Generar el hash de la contraseña
+
+Desde la carpeta backend, ejecutar:
+
+```bash
+node --input-type=module -e 'import bcrypt from "bcryptjs"; console.log(await bcrypt.hash("CONTRASENA_DE_PRUEBA", 12))'
+```
+
+Reemplazar la contraseña de ejemplo por una contraseña
+propia y copiar el hash generado en `ADMIN_PASSWORD_HASH`.
+
+### Generar la clave secreta JWT
+
+```bash
+node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
+```
+
+Copiar el resultado en `ADMIN_AUTH_SECRET`.
+
+El administrador inicial se crea automáticamente al iniciar
+el servidor si todavía no existe en la base de datos.
+
+El archivo `.env` contiene información sensible y no debe
+subirse al repositorio.
+
+## Ejecución
+
+Modo normal:
+
+```bash
+npm start
+```
+
+Modo desarrollo:
+
+```bash
+npm run dev
+```
+
+Servidor local:
+
+http://localhost:3000
+
+## Autenticación y autorización
+
+Las contraseñas se almacenan mediante hashing con bcryptjs.
+
+Al iniciar sesión correctamente, el servidor genera un JWT
+y lo almacena en una cookie HTTPOnly.
+
+Los middlewares verifican la autenticación del usuario
+y sus permisos antes de permitir el acceso a las rutas
+protegidas.
+
+### Roles
+
+| Permiso | Visitante | Usuario | Administrador |
+|---|---|---|---|
+| Consultar contenido | Sí | Sí | Sí |
+| Crear contenido | No | No | Sí |
+| Actualizar contenido | No | No | Sí |
+| Eliminar contenido | No | No | Sí |
+| Gestionar usuarios | No | No | Sí |
+
+## Endpoints
+
+### Autenticación
+
+| Método | Ruta | Acceso |
+|---|---|---|
+| POST | /api/login | Público |
+| POST | /api/logout | Público |
+
+### Libros
+
+| Método | Ruta | Acceso |
+|---|---|---|
+| GET | /api/libros | Público |
+| GET | /api/libros/:id | Público |
+| POST | /api/libros | Administrador |
+| PUT | /api/libros/:id | Administrador |
+| DELETE | /api/libros/:id | Administrador |
+
+### Escrituras
+
+| Método | Ruta | Acceso |
+|---|---|---|
+| GET | /api/escrituras | Público |
+| GET | /api/escrituras/:id | Público |
+| POST | /api/escrituras | Administrador |
+| PUT | /api/escrituras/:id | Administrador |
+| DELETE | /api/escrituras/:id | Administrador |
+
+### Obras
+
+| Método | Ruta | Acceso |
+|---|---|---|
+| GET | /api/obras | Público |
+| GET | /api/obras/:id | Público |
+| GET | /api/obras/:id/imagen | Público |
+| POST | /api/obras | Administrador |
+| PUT | /api/obras/:id | Administrador |
+| DELETE | /api/obras/:id | Administrador |
+
+### Perfil
+
+| Método | Ruta | Acceso |
+|---|---|---|
+| GET | /api/perfil | Público |
+| PUT | /api/perfil | Administrador |
+
+### Usuarios
+
+| Método | Ruta | Acceso |
+|---|---|---|
+| GET | /api/usuarios | Administrador |
+| POST | /api/usuarios | Administrador |
+| DELETE | /api/usuarios/:id | Administrador |
+
+## Parámetros de ruta y consulta
+
+Se utiliza `req.params` para identificar recursos
+mediante su ID.
+
+Ejemplo:
+
+```http
+GET /api/libros/:id
+```
+
+Se utiliza `req.query` para filtrar escrituras
+por categoría.
+
+Ejemplo:
+
+```http
+GET /api/escrituras?categoria=poema
+```
 
 ## Seguridad
 
-Las credenciales y secretos se mantienen mediante variables de entorno en Hostinger.
+- Hashing de contraseñas mediante bcryptjs.
+- JWT almacenado en una cookie HTTPOnly.
+- Control de acceso mediante roles.
+- Variables sensibles protegidas mediante dotenv y .gitignore.
+- Helmet para configurar encabezados HTTP de seguridad.
+- express-rate-limit para limitar intentos fallidos de login.
+- Exclusión del hash de contraseña en las consultas de usuarios.
 
-**Nunca subir al repositorio:**
+## Manejo de errores
 
-- `MONGO_URI`
-- `MONGODB_URI`
-- `ADMIN_PASSWORD`
-- `ADMIN_USER`
-- `ADMIN_AUTH_SECRET`
+La API incluye middlewares para gestionar rutas
+inexistentes y errores de la aplicación.
 
-No compartir contraseñas ni valores completos de conexión de MongoDB.
+Principales códigos de respuesta HTTP:
 
-## Despliegue
+| Código | Significado |
+|---|---|
+| 200 | Operación exitosa |
+| 201 | Recurso creado |
+| 400 | Solicitud incorrecta |
+| 401 | Usuario no autenticado |
+| 403 | Permisos insuficientes |
+| 404 | Recurso o ruta no encontrada |
+| 409 | Conflicto de datos |
+| 422 | Contenido no procesable |
+| 429 | Demasiadas solicitudes |
+| 500 | Error interno del servidor |
 
-El proyecto utiliza:
+## Documentación y pruebas
 
-- **GitHub** como repositorio de código.
-- **Hostinger** para el sitio público y el backend.
-- **MongoDB Atlas** para persistencia de datos.
+La API cuenta con 23 operaciones documentadas mediante
+Swagger y OpenAPI.
 
-Vercel no forma parte del despliegue actual.
+Para acceder a la documentación interactiva:
 
-## Lecciones del proyecto
+http://localhost:3000/api-docs
 
-Este proyecto permitió trabajar no solo en la construcción del frontend, sino también en:
+### Secuencia de prueba
 
-- arquitectura frontend/backend;
-- consumo de APIs REST;
-- CRUD;
-- autenticación;
-- MongoDB y Mongoose;
-- variables de entorno;
-- despliegue;
-- diagnóstico de errores;
-- recuperación de versiones;
-- carga dinámica de contenido;
-- mantenimiento de un proyecto real.
+1. Consultar un recurso público.
+2. Intentar crear un recurso sin autenticación.
+3. Iniciar sesión como administrador.
+4. Crear, consultar, actualizar y eliminar un recurso.
+5. Crear un usuario con rol usuario.
+6. Iniciar sesión con dicho usuario.
+7. Comprobar las restricciones de acceso.
+8. Probar el filtrado por categoría.
+9. Cerrar sesión y verificar las rutas protegidas.
+10. Comprobar el manejo de rutas inexistentes.
 
-## Respaldo
+Las pruebas se realizan desde Swagger y permiten verificar
+el funcionamiento de la API y su conexión con MongoDB Atlas.
 
-Para la entrega se creó la rama:
+## Autoría
 
-```text
-respaldo-la-musa-entrega-2026-09-28
-```
+**Carolina Bibbo**
 
-Esta rama funciona como punto de recuperación de la versión de entrega.
+Proyecto Final - Diplomatura en Desarrollo Backend
 
-## Mantenimiento
+Universidad Nacional de Tres de Febrero (UNTREF)
 
-Antes de realizar cambios importantes:
-
-1. Crear un respaldo.
-2. Cambiar una sola parte del sistema.
-3. Probar frontend y backend.
-4. Verificar MongoDB si el cambio afecta datos.
-5. Confirmar el despliegue.
-6. Recién después continuar con el siguiente cambio.
-
-Evitar modificar frontend, backend, base de datos y despliegue simultáneamente.
-
-## Créditos
-
-**Desarrollo web:** Carolina Bibbo  
-**Artista:** Joaquín Vignatte  
-**Proyecto:** La Musa Incarnata
-
----
-
-Proyecto desarrollado como espacio digital para la obra, escritura y proyectos de Joaquín Vignatte.
+2026

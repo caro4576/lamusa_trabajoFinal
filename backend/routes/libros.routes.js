@@ -3,6 +3,7 @@ import Libro from "../models/libro.js";
 import { requireAdmin } from "../middlewares/auth.middleware.js";
 
 const router = Router();
+
 /**
  * @swagger
  * /api/libros:
@@ -15,7 +16,6 @@ const router = Router();
  *       500:
  *         description: Error interno del servidor
  */
-
 router.get("/", async (req, res) => {
   try {
     const libros = await Libro.find();
@@ -26,6 +26,7 @@ router.get("/", async (req, res) => {
     });
   }
 });
+
 /**
  * @swagger
  * /api/libros/{id}:
@@ -73,6 +74,7 @@ router.get("/:id", async (req, res) => {
  *     tags: [Libros]
  *     security:
  *       - cookieAuth: []
+ *     description: Requiere permisos de administrador.
  *     requestBody:
  *       required: true
  *       content:
@@ -91,7 +93,7 @@ router.get("/:id", async (req, res) => {
  *                 example: "30/11/2026"
  *               enlace:
  *                 type: string
- *                 example: https://example.com
+ *                 example: "https://example.com"
  *     responses:
  *       201:
  *         description: Libro creado correctamente
@@ -99,6 +101,8 @@ router.get("/:id", async (req, res) => {
  *         description: Error al crear el libro
  *       401:
  *         description: No autorizado
+ *       403:
+ *         description: Permisos insuficientes
  */
 router.post("/", requireAdmin, async (req, res) => {
   try {
@@ -129,6 +133,7 @@ router.post("/", requireAdmin, async (req, res) => {
  *     tags: [Libros]
  *     security:
  *       - cookieAuth: []
+ *     description: Requiere permisos de administrador.
  *     parameters:
  *       - in: path
  *         name: id
@@ -154,7 +159,7 @@ router.post("/", requireAdmin, async (req, res) => {
  *                 example: "30/11/2026"
  *               enlace:
  *                 type: string
- *                 example: https://example.com
+ *                 example: "https://example.com"
  *     responses:
  *       200:
  *         description: Libro actualizado correctamente
@@ -162,9 +167,12 @@ router.post("/", requireAdmin, async (req, res) => {
  *         description: Error al actualizar el libro
  *       401:
  *         description: No autorizado
+ *       403:
+ *         description: Permisos insuficientes
  *       404:
  *         description: Libro no encontrado
- */router.put("/:id", requireAdmin, async (req, res) => {
+ */
+router.put("/:id", requireAdmin, async (req, res) => {
   try {
     const { titulo, descripcion, fecha, enlace } = req.body;
 
@@ -192,10 +200,11 @@ router.post("/", requireAdmin, async (req, res) => {
  * @swagger
  * /api/libros/{id}:
  *   delete:
-  *     summary: Eliminar un libro
+ *     summary: Eliminar un libro
  *     tags: [Libros]
  *     security:
  *       - cookieAuth: []
+ *     description: Requiere permisos de administrador.
  *     parameters:
  *       - in: path
  *         name: id
@@ -208,6 +217,8 @@ router.post("/", requireAdmin, async (req, res) => {
  *         description: Libro eliminado correctamente
  *       401:
  *         description: No autorizado
+ *       403:
+ *         description: Permisos insuficientes
  *       404:
  *         description: Libro no encontrado
  *       500:

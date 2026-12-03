@@ -97,7 +97,7 @@ router.get("/:id", async (req, res) => {
  *     tags: [Obras]
  *     security:
  *       - cookieAuth: []
- *     description: Requiere autenticación de administrador.
+ *     description: Requiere permisos de administrador.
  *     requestBody:
  *       required: true
  *       content:
@@ -124,6 +124,8 @@ router.get("/:id", async (req, res) => {
  *         description: Error al crear la obra
  *       401:
  *         description: No autorizado
+ *       403:
+ *         description: Permisos insuficientes
  */
 router.post("/", requireAdmin, async (req, res) => {
   try {
@@ -138,11 +140,11 @@ router.post("/", requireAdmin, async (req, res) => {
  * @swagger
  * /api/obras/{id}:
  *   put:
-  *     summary: Actualizar una obra
+ *     summary: Actualizar una obra
  *     tags: [Obras]
  *     security:
  *       - cookieAuth: []
- *     description: Requiere autenticación de administrador.
+ *     description: Requiere permisos de administrador.
  *     parameters:
  *       - in: path
  *         name: id
@@ -175,6 +177,8 @@ router.post("/", requireAdmin, async (req, res) => {
  *         description: Error al actualizar la obra
  *       401:
  *         description: No autorizado
+ *       403:
+ *         description: Permisos insuficientes
  *       404:
  *         description: Obra no encontrada
  */
@@ -203,7 +207,7 @@ router.put("/:id", requireAdmin, async (req, res) => {
  *     tags: [Obras]
  *     security:
  *       - cookieAuth: []
- *     description: Requiere autenticación de administrador.
+ *     description: Requiere permisos de administrador.
  *     parameters:
  *       - in: path
  *         name: id
@@ -217,6 +221,8 @@ router.put("/:id", requireAdmin, async (req, res) => {
  *         description: Error al eliminar la obra
  *       401:
  *         description: No autorizado
+ *       403:
+ *         description: Permisos insuficientes
  *       404:
  *         description: Obra no encontrada
  */

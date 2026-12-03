@@ -40,7 +40,7 @@ router.get("/", async (req, res) => {
  *     tags: [Perfil]
  *     security:
  *       - cookieAuth: []
- *     description: Requiere autenticación de administrador.
+ *     description: Requiere permisos de administrador.
  *     requestBody:
  *       required: true
  *       content:
@@ -73,6 +73,8 @@ router.get("/", async (req, res) => {
  *         description: Error al actualizar el perfil
  *       401:
  *         description: No autorizado
+ *       403:
+ *         description: Permisos insuficientes
  */
 router.put("/", requireAdmin, async (req, res) => {
   try {
