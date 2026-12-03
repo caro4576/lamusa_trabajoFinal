@@ -2,6 +2,7 @@ import { Router } from "express";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import rateLimit from "express-rate-limit";
+import Usuario from "../models/usuario.js";
 
 const router = Router();
 
@@ -17,28 +18,34 @@ const loginLimiter = rateLimit({
   },
 });
 
-// Configuración de la autenticación
-const ADMIN_USER = process.env.ADMIN_USER;
-const ADMIN_PASSWORD_HASH = process.env.ADMIN_PASSWORD_HASH;
+// Clave secreta para firmar los tokens
 const ADMIN_AUTH_SECRET = process.env.ADMIN_AUTH_SECRET;
 
 // Duración de la sesión: 8 horas
 const ADMIN_SESSION_MS = 8 * 60 * 60 * 1000;
 
-// Genera un JWT con tiempo de expiración
-function crearTokenAdmin(usuario) {
-  return jwt.sign({ sub: usuario }, ADMIN_AUTH_SECRET, {
-    expiresIn: Math.floor(ADMIN_SESSION_MS / 1000),
-  });
+// Genera un JWT con el identificador y el rol del usuario
+function crearToken(usuario) {
+  return jwt.sign(
+    {
+      sub: usuario._id.toString(),
+      rol: usuario.rol,
+    },
+    ADMIN_AUTH_SECRET,
+    {
+      algorithm: "HS256",
+      expiresIn: Math.floor(ADMIN_SESSION_MS / 1000),
+    },
+  );
 }
 
 /**
  * @swagger
  * /api/login:
  *   post:
- *     summary: Iniciar sesión como administrador
+ *     summary: Iniciar sesión
  *     tags: [Autenticación]
- *     description: Valida las credenciales y almacena el JWT en una cookie HTTPOnly.
+ *     description: Valida las credenciales en MongoDB y almacena el JWT en una cookie HTTPOnly.
  *     requestBody:
  *       required: true
  *       content:
@@ -59,37 +66,51 @@ function crearTokenAdmin(usuario) {
  *       200:
  *         description: Inicio de sesión correcto
  *       400:
- *         description: Solicitud JSON incorrecta
+ *         description: Datos de acceso inválidos
  *       401:
  *         description: Usuario o contraseña incorrectos
  *       429:
  *         description: Demasiados intentos de inicio de sesión
  *       500:
- *         description: Error interno o autenticación no configurada
+ *         description: Error interno del servidor
  */
 router.post("/login", loginLimiter, async (req, res) => {
-  if (!ADMIN_USER || !ADMIN_PASSWORD_HASH || !ADMIN_AUTH_SECRET) {
+  if (!ADMIN_AUTH_SECRET) {
     return res.status(500).json({
-      error: "El acceso del administrador no está configurado en el servidor.",
+      error: "La autenticación no está configurada",
     });
   }
 
   const { usuario, password } = req.body ?? {};
 
-  const usuarioCorrecto = typeof usuario === "string" && usuario === ADMIN_USER;
-
-  const passwordCorrecta =
-    typeof password === "string" &&
-    typeof ADMIN_PASSWORD_HASH === "string" &&
-    (await bcrypt.compare(password, ADMIN_PASSWORD_HASH));
-
-  if (!usuarioCorrecto || !passwordCorrecta) {
-    return res.status(401).json({
-      error: "Usuario o contraseña incorrectos.",
+  // Valida los datos recibidos
+  if (
+    typeof usuario !== "string" ||
+    typeof password !== "string" ||
+    !usuario.trim() ||
+    !password
+  ) {
+    return res.status(400).json({
+      error: "Datos de acceso inválidos",
     });
   }
 
-  const token = crearTokenAdmin(usuario);
+  // Busca al usuario incluyendo el hash de su contraseña
+  const usuarioEncontrado = await Usuario.findOne({
+    usuario: usuario.trim(),
+  }).select("+passwordHash");
+
+  // Verifica que el usuario exista y la contraseña sea correcta
+  if (
+    !usuarioEncontrado ||
+    !(await bcrypt.compare(password, usuarioEncontrado.passwordHash))
+  ) {
+    return res.status(401).json({
+      error: "Usuario o contraseña incorrectos",
+    });
+  }
+
+  const token = crearToken(usuarioEncontrado);
 
   // Almacena el JWT en una cookie protegida
   res.setHeader(
@@ -97,14 +118,19 @@ router.post("/login", loginLimiter, async (req, res) => {
     `__Host-LaMusaAdmin=${token}; Max-Age=${ADMIN_SESSION_MS / 1000}; Path=/; HttpOnly; Secure; SameSite=Strict`,
   );
 
-  res.json({ ok: true });
+  // Devuelve los datos públicos del usuario autenticado
+  res.json({
+    ok: true,
+    usuario: usuarioEncontrado.usuario,
+    rol: usuarioEncontrado.rol,
+  });
 });
 
 /**
  * @swagger
  * /api/logout:
  *   post:
- *     summary: Cerrar sesión del administrador
+ *     summary: Cerrar sesión
  *     tags: [Autenticación]
  *     description: Elimina la cookie de autenticación del navegador.
  *     responses:

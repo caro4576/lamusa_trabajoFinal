@@ -5,6 +5,7 @@ import express from "express";
 import helmet from "helmet";
 import swaggerUi from "swagger-ui-express";
 import swaggerSpec from "./config/swagger.js";
+import { crearAdminInicial } from "./config/admin.js";
 
 // Routers de la API
 import librosRoutes from "./routes/libros.routes.js";
@@ -12,6 +13,7 @@ import escriturasRoutes from "./routes/escrituras.routes.js";
 import perfilRoutes from "./routes/perfil.routes.js";
 import obrasRoutes from "./routes/obras.routes.js";
 import authRoutes from "./routes/auth.routes.js";
+import usuariosRoutes from "./routes/usuarios.routes.js";
 
 // Middlewares generales
 import { notFound, errorHandler } from "./middlewares/error.middleware.js";
@@ -41,6 +43,7 @@ app.get("/", (req, res) => {
   res.send("Backend de La Musa funcionando");
 });
 
+app.use("/api/usuarios", usuariosRoutes);
 // Manejo de rutas inexistentes
 app.use(notFound);
 app.use(errorHandler);
@@ -54,6 +57,9 @@ async function iniciarServidor() {
 
     console.log("MongoDB conectado correctamente");
     console.log("Base de datos:", mongoose.connection.name);
+
+    // Verifica que exista el administrador inicial
+    await crearAdminInicial();
 
     app.listen(PORT, () => {
       console.log(`Servidor ejecutándose en http://localhost:${PORT}`);
